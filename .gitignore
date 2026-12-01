@@ -1,0 +1,29 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+
+# Secrets and local config (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+
+# Local database data and logs
+pgdata/
+*.log
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
