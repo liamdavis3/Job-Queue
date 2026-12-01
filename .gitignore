@@ -19,6 +19,9 @@ dist/
 .env.*
 !.env.example
 
+# Local-only working notes
+docs/snapshots/
+
 # Local database data and logs
 pgdata/
 *.log
