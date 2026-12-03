@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      # Read from your local .env (never hardcoded here). The ":?" makes
+      # compose fail loudly if one is missing instead of using a default.
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      # Bound to localhost only, so the DB is not reachable from the network.
+      # Host port 5433 avoids clashing with a Postgres already on 5432.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - jobq_pgdata:/var/lib/postgresql/data
+      # Runs once, on first start of an empty volume.
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  jobq_pgdata:
