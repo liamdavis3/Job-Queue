@@ -1,0 +1,17 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes (unused imports/variables, undefined names)
+    "I",   # isort (import ordering)
+    "B",   # flake8-bugbear (likely bugs)
+    "UP",  # pyupgrade (modern syntax)
+    "S",   # flake8-bandit (security checks)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests legitimately use assert, which bandit flags as S101.
+"tests/**" = ["S101"]
