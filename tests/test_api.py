@@ -60,3 +60,22 @@ def test_get_unknown_job_returns_generic_404(client: TestClient) -> None:
 
 def test_get_job_with_malformed_id_returns_422(client: TestClient) -> None:
     assert client.get("/jobs/not-a-uuid").status_code == 422
+
+
+def test_lifespan_creates_and_closes_its_own_pool(monkeypatch) -> None:
+    import asyncio
+    from types import SimpleNamespace
+
+    from jobq import api
+
+    closed = []
+    fake_pool = SimpleNamespace(close=lambda: closed.append(True))
+    monkeypatch.setattr(api, "create_pool", lambda: fake_pool)
+    app = SimpleNamespace(state=SimpleNamespace())
+
+    async def run() -> None:
+        async with api.lifespan(app):
+            assert app.state.pool is fake_pool
+
+    asyncio.run(run())
+    assert closed == [True]

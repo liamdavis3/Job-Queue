@@ -73,3 +73,8 @@ def test_config_helpers(monkeypatch) -> None:
     assert get_api_url() == "http://example.test:9000"
     monkeypatch.delenv("JOBQ_API_URL")
     assert get_api_url() == "http://127.0.0.1:8000"
+
+
+def test_get_database_url_returns_value(monkeypatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://example.test/db")
+    assert get_database_url() == "postgresql://example.test/db"

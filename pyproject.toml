@@ -19,3 +19,11 @@ select = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["jobq"]
+
+[tool.coverage.report]
+# Enforced whenever pytest runs with --cov.
+fail_under = 90
+show_missing = true

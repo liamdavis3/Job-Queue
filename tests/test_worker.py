@@ -98,3 +98,12 @@ def test_cli_worker_runs_and_closes_pool(monkeypatch) -> None:
     )
     assert cli.main(["worker", "--poll-interval", "0.5"]) == 0
     assert calls == {"interval": 0.5, "closed": True}
+
+
+def test_run_forever_waits_when_queue_is_empty(pool: ConnectionPool) -> None:
+    stop = threading.Event()
+    timer = threading.Timer(0.1, stop.set)
+    timer.start()
+    run_forever(pool, stop, poll_interval=0.01)
+    timer.join()
+    assert stop.is_set()
