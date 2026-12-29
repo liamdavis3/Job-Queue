@@ -12,3 +12,7 @@ def get_database_url() -> str:
     if not url:
         raise ConfigError("DATABASE_URL is not set (see .env.example)")
     return url
+
+
+def get_api_url() -> str:
+    return os.environ.get("JOBQ_API_URL", "http://127.0.0.1:8000").rstrip("/")
