@@ -15,3 +15,7 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 # Tests legitimately use assert, which bandit flags as S101.
 "tests/**" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
