@@ -2,13 +2,17 @@
 
 import argparse
 import json
+import logging
+import signal
 import sys
+import threading
 from uuid import UUID
 
 import httpx
 
 from jobq.config import ConfigError, get_api_url
 from jobq.db import apply_schema, create_pool
+from jobq.worker import run_forever
 
 TIMEOUT_SECONDS = 10.0
 
@@ -20,6 +24,18 @@ def init_db() -> None:
     finally:
         pool.close()
     print("Schema applied.")
+
+
+def worker(poll_interval: float) -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    stop = threading.Event()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: stop.set())
+    pool = create_pool()
+    try:
+        run_forever(pool, stop, poll_interval=poll_interval)
+    finally:
+        pool.close()
 
 
 def _print_response(resp: httpx.Response) -> int:
@@ -55,6 +71,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("init-db", help="create tables from schema.sql")
 
+    p_worker = sub.add_parser("worker", help="run a worker until interrupted")
+    p_worker.add_argument("--poll-interval", type=float, default=1.0)
+
     p_submit = sub.add_parser("submit", help="submit a new job")
     p_submit.add_argument("name")
     p_submit.add_argument("number", type=int)
@@ -70,6 +89,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "init-db":
             init_db()
+            return 0
+        if args.command == "worker":
+            worker(args.poll_interval)
             return 0
         if args.command == "submit":
             return submit(args.name, args.number)
